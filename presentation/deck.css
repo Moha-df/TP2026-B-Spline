@@ -107,6 +107,3 @@ svg text { font-family: "Atkinson", sans-serif; }
 #notes.visible { display: block; }
 aside.notes { display: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  .slide, .slide [data-a], svg *, .illu img { transition: none !important; animation: none !important; opacity: 1; stroke-dashoffset: 0; }
-}
