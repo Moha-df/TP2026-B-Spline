@@ -62,6 +62,7 @@ table.res td.n { font-family: "Fragment", monospace; text-align: right; }
 .code-slide { display: grid; grid-template-columns: 820px 1fr; gap: 34px; height: 650px; }
 .gauche { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .code { background: #0f172a; border-radius: 16px; padding: 20px 0; font-family: "Fragment", monospace; font-size: 17px; line-height: 1.5; color: #cbd5e1; overflow: hidden; box-shadow: 0 20px 44px -26px #0f172a; }
+.code.petit { font-size: 15px; }
 .code .fichier { padding: 0 24px 14px; margin-bottom: 10px; border-bottom: 1px solid #1e293b; font-size: 14px; color: #64748b; display: flex; gap: 8px; align-items: center; }
 .code .fichier i { width: 10px; height: 10px; border-radius: 50%; background: #334155; display: inline-block; }
 .ligne { display: grid; grid-template-columns: 46px 1fr; padding: 1px 20px 1px 0; border-left: 3px solid transparent; transition: opacity .35s, background .35s, border-color .35s; }

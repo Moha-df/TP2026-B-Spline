@@ -6,7 +6,7 @@ document.querySelectorAll(".code-diapo").forEach(s => {
   const lignes = b.code.split("\n").map((l, i) => `<div class="ligne" data-n="${i + (b.debut || 1)}"><span class="num">${i + (b.debut || 1)}</span><span class="txt">${colorer(l) || " "}</span></div>`).join("");
   s.insertAdjacentHTML("beforeend", `
     <div class="code-slide">
-      <div class="gauche"><div class="code" data-a style="--i:1"><div class="fichier"><i></i><i></i><i></i>&nbsp;${b.fichier}</div>${lignes}</div>
+      <div class="gauche"><div class="code${b.petit ? " petit" : ""}" data-a style="--i:1"><div class="fichier"><i></i><i></i><i></i>&nbsp;${b.fichier}</div>${lignes}</div>
         <div class="cours"><span>Vu en cours</span><p></p></div></div>
       <div class="droite">
         <div class="illu" data-a style="--i:2"><svg viewBox="0 0 640 440"><g class="fond"></g><g class="vivant"></g></svg><img alt=""></div>
