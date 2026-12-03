@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP B-spline : le code expliqué</title>
+<link rel="stylesheet" href="deck.css">
+<script src="outils.js"></script>
+<style>:root { --accent: #7c3aed; --accent-clair: #f3eefe; --accent-fonce: #4c1d95; }</style>
+</head>
+<body>
+<div id="scene">
+
+<section class="slide centre">
+  <svg viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><g id="titre-contour"></g></svg>
+  <p class="etiquette" data-a>Modélisation de scènes numérisées · TP</p>
+  <h1 data-a style="--i:1">Reconstruire un contour<br>avec une B-spline</h1>
+  <p class="gris" data-a style="--i:2;margin-top:24px;max-width:700px">Des points mesurés à une courbe lisse, expliqué bloc par bloc.</p>
+  <p class="gris petit" data-a style="--i:3;margin-top:36px">Mohamed Defranceschi · [Binôme] · Python, NumPy, SciPy</p>
+  <aside class="notes">A : on part de 80 points sur le contour d'une pièce et on construit une courbe lisse qui les représente.</aside>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Le sujet</p>
+  <h2 data-a style="--i:1">80 points en entrée, une courbe en sortie</h2>
+  <div class="deux">
+    <div>
+      <div class="coche">
+        <span data-a style="--i:2">✓</span><p class="petit" data-a style="--i:2">charger les points et les afficher</p>
+        <span data-a style="--i:3">✓</span><p class="petit" data-a style="--i:3">construire une B-spline de degré 3</p>
+        <span data-a style="--i:4">✓</span><p class="petit" data-a style="--i:4">afficher points, points de contrôle et courbe</p>
+        <span data-a style="--i:5">✓</span><p class="petit" data-a style="--i:5">comparer les degrés 1, 2, 3 et 4</p>
+        <span data-a style="--i:6">✓</span><p class="petit" data-a style="--i:6">déplacer un point de contrôle</p>
+        <span data-a style="--i:7">✓</span><p class="petit" data-a style="--i:7">comparer avec le contour initial</p>
+      </div>
+      <p class="petit gris" data-a style="--i:8;margin-top:20px">Deux versions : la méthode classique (<b>tp_bspline_normal.py</b>) et ma méthode, les coins coupés (<b>tp_bspline_milieux.py</b>).</p>
+    </div>
+    <div class="carte" data-a style="--i:3;padding:10px"><svg id="anim-contour" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
+  </div>
+  <aside class="notes">B : on coche chaque point du sujet. L'animation montre les 80 points, puis la courbe obtenue.</aside>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Rappel du cours</p>
+  <h2 data-a style="--i:1">Pourquoi une B-spline ?</h2>
+  <div class="trois">
+    <div class="carte" data-a style="--i:2"><span class="pastille">contrôle local</span><h3>Bouger un point ne change qu'un morceau</h3><p class="petit gris">Bézier est une méthode globale, la B-spline une méthode locale : chaque fonction de base a un support compact.</p></div>
+    <div class="carte" data-a style="--i:3"><span class="pastille">degré libre</span><h3>80 points, mais toujours degré 3</h3><p class="petit gris">Le degré d'une B-spline ne dépend pas du nombre de points de contrôle.</p></div>
+    <div class="carte" data-a style="--i:4"><span class="pastille">approximation</span><h3>La courbe ne passe pas par les points</h3><p class="petit gris">Elle les approche, ce qui lisse le bruit de mesure du contour.</p></div>
+  </div>
+  <div class="vu-cours" data-a style="--i:5"><span>Vu en cours</span><p>S(t) = Σ Bᵢ,ₖ(t)·Pᵢ, avec les fonctions de base calculées par la récurrence de Cox-de Boor sur un vecteur de nœuds.</p></div>
+</section>
+
+<section class="slide code-diapo" data-code="donnees"><p class="etiquette">Version classique · 1 / 5</p><h2>Lire et afficher les points</h2></section>
+<section class="slide code-diapo" data-code="parametre"><p class="etiquette">Version classique · 2 / 5</p><h2>Donner un « temps » à chaque point</h2></section>
+<section class="slide code-diapo" data-code="bspline"><p class="etiquette">Version classique · 3 / 5</p><h2>Construire la B-spline</h2></section>
+<section class="slide code-diapo" data-code="degres"><p class="etiquette">Version classique · 4 / 5</p><h2>Comparer les degrés</h2></section>
+<section class="slide code-diapo" data-code="modif"><p class="etiquette">Version classique · 5 / 5</p><h2>Déplacer un point de contrôle</h2></section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Résultat</p>
+  <h2 data-a style="--i:1">Le degré 3 est le bon compromis</h2>
+  <div class="deux large" style="align-items:start">
+    <img class="img" src="../fig2_bspline_degres.png" alt="degrés 1 à 4" data-a style="--i:2;height:640px;margin:auto">
+    <div>
+      <div class="carte" data-a style="--i:3">
+        <table class="res">
+          <tr><th>Degré</th><th style="text-align:right">Erreur moy.</th><th style="text-align:right">Erreur max</th></tr>
+          <tr><td>1</td><td class="n">0,560</td><td class="n">2,526</td></tr>
+          <tr><td>2</td><td class="n">0,344</td><td class="n">1,903</td></tr>
+          <tr><td><b>3</b></td><td class="n"><b>0,382</b></td><td class="n"><b>1,622</b></td></tr>
+          <tr><td>4</td><td class="n">0,381</td><td class="n">1,647</td></tr>
+        </table>
+      </div>
+      <p class="petit" data-a style="--i:4;margin-top:22px">Degré 1 : des segments droits, la courbe a des angles. Dès le degré 2, elle devient lisse.</p>
+      <p class="petit gris" data-a style="--i:5;margin-top:12px">Le degré 3 a la plus petite erreur maximale. Au-delà, on ne gagne plus rien. Distances dans les unités du fichier.</p>
+    </div>
+  </div>
+  <aside class="notes">A : l'erreur est la distance entre chaque point du contour et la courbe au même paramètre t.</aside>
+</section>
+
+<section class="slide code-diapo" data-code="chaikin"><p class="etiquette">Ma méthode</p><h2>Couper les coins</h2></section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Ma méthode · résultat</p>
+  <h2 data-a style="--i:1">3 itérations : 80 → 640 points</h2>
+  <img class="img" src="../fig4_coins_coupes.png" alt="coins coupés" data-a style="--i:2;width:100%;max-height:520px;object-fit:contain">
+  <p class="petit gris" data-a style="--i:3;margin-top:16px">En haut : les points de départ (noir) et la courbe obtenue (rose). En bas : zoom sur un coin. Vers (20, 55), le contour du fichier se croise déjà, ce n'est pas un bug.</p>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Pour aller plus loin · version avancée</p>
+  <h2 data-a style="--i:1">De la courbe à la surface</h2>
+  <div class="deux" style="align-items:start">
+    <div data-a style="--i:2"><img class="img" src="../fig5_surface_coins_coupes.png" alt="surface coins coupés" style="max-height:430px;margin:auto"><p class="petit gris" style="margin-top:10px">Coins coupés dans les deux sens : degré 2.</p></div>
+    <div data-a style="--i:3"><img class="img" src="../fig6_surface_bspline.png" alt="surface B-spline" style="max-height:430px;margin:auto"><p class="petit gris" style="margin-top:10px">Produit tensoriel S(u, v) = Σ Σ Nᵢ(u)·Mⱼ(v)·Pᵢⱼ : bicubique.</p></div>
+  </div>
+  <p class="petit" data-a style="--i:4;margin-top:16px">Le contour est empilé sur 5 étages pour former une grille 5 × 80 de points de contrôle. On montre le résultat sans détailler le code.</p>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Conclusion</p>
+  <h2 data-a style="--i:1">Deux chemins vers la même idée</h2>
+  <div class="deux" style="align-items:stretch">
+    <div class="carte" data-a style="--i:2"><span class="pastille">version classique</span><h3>Une formule, des nœuds</h3><p class="petit gris">On choisit le degré et le nombre de points de contrôle, SciPy trouve ceux qui collent le mieux aux données. On peut évaluer la courbe en n'importe quel t.</p></div>
+    <div class="carte" data-a style="--i:3"><span class="pastille">ma méthode</span><h3>Des moyennes de points</h3><p class="petit gris">Couper les coins en boucle donne, à la limite, la B-spline uniforme de degré 2 des points du fichier. Aucune formule, seulement des moyennes.</p></div>
+  </div>
+</section>
+
+<section class="slide centre">
+  <h1 data-a>Merci.</h1>
+  <p class="gris" data-a style="--i:1;margin-top:22px">Des questions ?</p>
+</section>
+
+</div>
+<div id="progres"></div>
+<div id="notes"></div>
+
+<script>
+const TITRE_PIED = "TP B-spline · Modélisation de scènes numérisées";
+const ACCENT = "#7c3aed";
+const PTS = [[18.2,41.97],[19.41,34.57],[24.49,28.59],[31.12,24.83],[38.45,23.12],[46.12,22.96],[53.76,23.97],[60.98,26.33],[67.36,30.31],[72.76,35.84],[78.49,40.88],[85.34,44.14],[92.8,46.17],[100.43,47.01],[107.95,46.24],[115.03,43.45],[120.68,38.15],[122.91,30.8],[120.02,24.03],[113.76,19.3],[106.45,17.32],[98.81,16.89],[91.3,18.28],[84.24,21.53],[77.08,20.96],[70.26,16.78],[64.0,12.54],[56.95,9.81],[49.28,8.85],[41.63,9.54],[34.36,11.83],[27.85,15.63],[22.43,20.89],[18.48,27.54],[14.13,33.45],[7.91,37.57],[7.5,45.32],[12.63,50.65],[18.74,55.49],[20.12,62.74],[16.64,69.78],[14.79,76.82],[17.78,83.95],[23.53,89.14],[30.7,91.83],[38.16,91.73],[45.44,89.39],[52.23,85.61],[58.18,80.82],[62.88,74.97],[66.11,68.06],[69.74,61.24],[75.39,56.24],[82.64,54.07],[90.44,54.27],[97.75,56.21],[104.63,59.37],[111.15,63.77],[114.56,70.43],[113.96,78.01],[109.67,84.11],[102.87,87.87],[95.24,89.31],[87.84,87.85],[80.79,84.26],[74.08,86.35],[67.75,91.12],[61.26,94.83],[54.1,97.52],[46.53,98.94],[38.91,98.84],[31.55,97.04],[24.73,93.66],[18.71,88.86],[13.92,82.84],[11.24,75.84],[11.48,68.28],[14.93,61.31],[20.73,55.9],[21.28,49.63]];
+const SX = x => 90 + (x - 7.5) * 4.1, SY = y => 410 - (y - 8.8) * 4.1;
+const E = p => [SX(p[0]), SY(p[1])];
+const FERME = [...PTS, PTS[0]];
+
+// B-spline cubique uniforme fermée, avec les points du fichier comme points de contrôle (illustration)
+function segB(a, b, c, d, t) { const t2 = t * t, t3 = t2 * t, u = 1 - t; const w = [u * u * u / 6, (3 * t3 - 6 * t2 + 4) / 6, (-3 * t3 + 3 * t2 + 3 * t + 1) / 6, t3 / 6]; return [0, 1].map(k => w[0] * a[k] + w[1] * b[k] + w[2] * c[k] + w[3] * d[k]); }
+function bspFermee(P, pas = 6) { const n = P.length, r = []; for (let i = 0; i < n; i++) for (let k = 0; k < pas; k++) r.push(segB(P[i], P[(i + 1) % n], P[(i + 2) % n], P[(i + 3) % n], k / pas)); r.push(r[0]); return r; }
+function chaikin(P) { const r = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; r.push(lerp(a, b, .25), lerp(a, b, .75)); } return r; }
+
+const LONG = FERME.slice(1).map((p, i) => Math.hypot(p[0] - FERME[i][0], p[1] - FERME[i][1]));
+const CUM = [0]; LONG.forEach(l => CUM.push(CUM[CUM.length - 1] + l));
+const TOTAL = CUM[CUM.length - 1];
+
+const COURS = {
+  bspline: {
+    0: "B-spline de degré k : S(t) = Σ Bᵢ,ₖ(t)·Pᵢ, avec t dans l'intervalle des nœuds.",
+    3: "Si le premier nœud (resp. le dernier) a une multiplicité k+1, la B-spline passe par P0 (resp. Pn).",
+    5: "Relation Bézier / B-spline : une Bézier de degré n est la B-spline de degré n de nœuds 0…0 1…1.",
+  },
+  degres: { 3: "Une B-spline approxime ses points de contrôle (elle ne les interpole pas) : d'où une petite erreur résiduelle." },
+  modif: { 4: "Support compact : Bᵢ,ₖ(t) = 0 hors de [tᵢ, tᵢ₊ₖ₊₁[. Un point de contrôle n'agit que sur k+1 morceaux." },
+  chaikin: { 0: "B-spline uniforme de degré 2 : raccord C¹, la limite n'a plus d'angle.", 6: "Partition de l'unité : 3/4 + 1/4 = 1. Chaque nouveau point est un barycentre de deux anciens." },
+};
+
+const BLOCS = {
+donnees: {
+  fichier: "tp_bspline_normal.py", debut: 8,
+  code: `# ---------------------------------------------------------------- 4. données
+data = np.loadtxt("points_contour_piece_bspline.csv", delimiter=",", skiprows=1)
+x, y = data[:, 1], data[:, 2]
+pts = np.column_stack([x, y])
+pts_closed = np.vstack([pts, pts[0]])          # contour fermé
+
+plt.figure(figsize=(5, 5))
+plt.plot(x, y, "k.")
+plt.axis("equal"); plt.title("Nuage de points du contour")
+plt.savefig("fig1_nuage.png", dpi=120); plt.close()`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "On lit les 80 points du contour dans le fichier CSV et on les dessine : c'est le nuage de points du sujet.", ex: "80 points (x, y), de x = 7,5 à 122,9 et y = 8,8 à 98,9" },
+    { l: [9], titre: "Lire le fichier", texte: "loadtxt lit le CSV en tableau NumPy. On saute la ligne d'en-tête (index, x, y).", ex: "0,18.2,41.965<br>1,19.413,34.573<br>…" },
+    { l: [10], titre: "Séparer x et y", texte: "La colonne 0 est le numéro du point, la 1 est x, la 2 est y.", ex: "x[0] = 18,2   y[0] = 41,97" },
+    { l: [11, 12], titre: "Fermer le contour", texte: "On remet le premier point à la fin : la pièce est un contour fermé, le dernier point doit rejoindre le premier.", ex: "pts_closed : 81 points, le dernier = le premier" },
+    { l: [14, 15, 16, 17], titre: "Le nuage de points", texte: "Un point noir par mesure. axis(\"equal\") garde les proportions de la pièce.", img: "../fig1_nuage.png" },
+  ],
+  dessin(g, k) {
+    if (k === 1) {
+      ["index,x,y", "0,18.2,41.965", "1,19.413,34.573", "2,24.486,28.594", "3,31.118,24.83", "…", "79,…"].forEach((l, i) => g.texte(80, 70 + i * 40, l, { mono: true, t: 22, c: i ? C.encre : C.gris, neuf: true }));
+      g.texte(80, 380, "skiprows=1 → on ignore la 1re ligne", { c: C.accent, t: 17 });
+      return;
+    }
+    PTS.forEach((p, i) => g.point(...E(p), { r: 3.5, neuf: k === 0 }));
+    if (k >= 2) { g.point(...E(PTS[0]), { r: 8, c: C.accent }); g.texte(E(PTS[0])[0] - 14, E(PTS[0])[1] + 4, "0", { ancre: "end", c: C.accent, gras: true }); }
+    if (k >= 3) {
+      g.courbe(FERME.map(E), C.clair, { w: 1.5 });
+      g.ligne(...E(PTS[79]), ...E(PTS[0]), C.magenta, { w: 4, neuf: true });
+      g.texte(E(PTS[79])[0] - 14, E(PTS[79])[1] + 24, "79 → 0", { c: C.magenta, gras: true, ancre: "end" });
+    }
+  },
+},
+
+parametre: {
+  fichier: "tp_bspline_normal.py", debut: 19,
+  code: `# ------------------------------------------------- 5. B-spline
+# paramètre t = abscisse curviligne normalisée (longueur de corde)
+d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts_closed, axis=0), axis=1))]
+t = d / d[-1]`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "Une courbe paramétrique a besoin d'un paramètre t pour chaque point. On le choisit proportionnel à la distance parcourue le long du contour.", ex: "t = 0 au premier point, t = 1 au retour au départ" },
+    { l: [21], titre: "La longueur de chaque segment", texte: "diff fait la différence entre deux points voisins, norm en prend la longueur.", ex: `segments entre ${fr(Math.min(...LONG), 2)} et ${fr(Math.max(...LONG), 2)}` },
+    { l: [21], titre: "Les longueurs cumulées", texte: "cumsum additionne au fur et à mesure : d[i] est la distance parcourue du point 0 au point i. On ajoute 0 au début.", ex: `d = 0 ; ${fr(CUM[1], 2)} ; ${fr(CUM[2], 2)} ; … ; ${fr(TOTAL, 2)}` },
+    { l: [22], titre: "Normaliser entre 0 et 1", texte: "On divise par la longueur totale. Les points éloignés ont des t éloignés : la courbe avance à vitesse régulière.", ex: `t = d / ${fr(TOTAL, 2)}` },
+  ],
+  dessin(g, k) {
+    g.courbe(FERME.map(E), C.clair, { w: 1.5 });
+    PTS.forEach(p => g.point(...E(p), { r: 3 }));
+    if (k === 1) for (let i = 0; i < 6; i++) { g.ligne(...E(FERME[i]), ...E(FERME[i + 1]), C.accent, { w: 4, neuf: true }); const m = lerp(E(FERME[i]), E(FERME[i + 1]), .5); g.texte(m[0] + 10, m[1], fr(LONG[i], 2), { c: C.accent, t: 13, mono: true }); }
+    if (k === 2) g.courbe(FERME.slice(0, 31).map(E), C.accent, { w: 4, neuf: true });
+    if (k >= 3) {
+      for (let i = 0; i < 80; i++) g.ligne(...E(FERME[i]), ...E(FERME[i + 1]), `hsl(${265 - CUM[i] / TOTAL * 200}, 70%, 55%)`, { w: 5 });
+      [0, .25, .5, .75].forEach(v => { const i = CUM.findIndex(c => c / TOTAL >= v); const p = E(FERME[i]); g.point(...p, { r: 7, c: C.encre, neuf: true }); g.texte(p[0] + 12, p[1] - 10, "t = " + fr(v, 2), { gras: true, t: 15, neuf: true }); });
+    }
+  },
+},
+
+bspline: {
+  fichier: "tp_bspline_normal.py", debut: 25,
+  code: `def bspline(p, n_ctrl=40):
+    """B-spline de degré p avec n_ctrl points de contrôle (moindres carrés)."""
+    n_inner = n_ctrl - p - 1
+    inner = np.linspace(0, 1, n_inner + 2)[1:-1]
+    knots = np.r_[[0] * (p + 1), inner, [1] * (p + 1)]   # noeuds "clamped"
+    spl = make_lsq_spline(t, pts_closed, knots, k=p)
+    return spl, spl.c`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "On fabrique le vecteur de nœuds, puis SciPy cherche les 40 points de contrôle dont la courbe passe au plus près des 81 points.", ex: "bspline(3) → courbe de degré 3, 40 points de contrôle" },
+    { l: [25, 26], titre: "Les réglages", texte: "p est le degré, n_ctrl le nombre de points de contrôle. 40 points pour 81 mesures : assez pour suivre la forme, pas assez pour suivre le bruit.", ex: "p = 3, n_ctrl = 40" },
+    { l: [27, 28], titre: "Les nœuds intérieurs", texte: "Il faut m = n_ctrl + p + 1 nœuds au total. On en répartit 36 régulièrement entre 0 et 1 (sans 0 ni 1).", ex: "n_inner = 40 − 3 − 1 = 36" },
+    { l: [29], titre: "Les nœuds aux bouts", texte: "On répète 0 et 1 chacun p + 1 fois. Résultat : la courbe commence exactement au premier point de contrôle et finit au dernier.", ex: "[0, 0, 0, 0, 0,027, …, 0,973, 1, 1, 1, 1] : 44 nœuds" },
+    { l: [30], titre: "Les moindres carrés", texte: "make_lsq_spline choisit les points de contrôle qui rendent minimale la somme des distances² entre la courbe S(tᵢ) et chaque mesure.", ex: "minimise Σ ‖S(tᵢ) − Pᵢ‖²" },
+    { l: [31], titre: "Ce qu'on récupère", texte: "spl est la courbe (on peut l'évaluer en n'importe quel t), spl.c les 40 points de contrôle à afficher en rouge.", ex: "spl(0.5) → le point à mi-parcours" },
+  ],
+  dessin(g, k) {
+    if (k === 2 || k === 3) {
+      const X = v => 60 + v * 520;
+      g.ligne(50, 220, 590, 220, C.clair, { w: 2 });
+      g.texte(X(0), 255, "0", { ancre: "middle", mono: true }); g.texte(X(1), 255, "1", { ancre: "middle", mono: true });
+      for (let i = 1; i <= 36; i++) g.ligne(X(i / 37), 205, X(i / 37), 235, C.accent, { w: 2, neuf: k === 2 });
+      if (k === 3) [0, 1].forEach(v => { for (let j = 0; j < 4; j++) g.point(X(v), 200 - j * 22, { r: 8, c: C.magenta, neuf: true }); g.texte(X(v), 100, "× 4", { ancre: "middle", c: C.magenta, gras: true, t: 20 }); });
+      g.texte(320, 320, k === 2 ? "36 nœuds intérieurs réguliers" : "multiplicité p + 1 = 4 aux extrémités", { ancre: "middle", c: k === 2 ? C.accent : C.magenta, gras: true });
+      return;
+    }
+    PTS.forEach(p => g.point(...E(p), { r: 3 }));
+    if (k >= 4 || k === 0) {
+      const courbe = bspFermee(PTS);
+      g.courbe(courbe.map(E), C.accent, { w: 3, neuf: k === 4 });
+      if (k === 4) PTS.forEach((p, i) => { if (i % 2) return; const c = courbe[i * 6]; g.ligne(...E(p), ...E(c), C.magenta, { w: 1.5 }); });
+    }
+    if (k === 1) g.texte(320, 40, "81 mesures → 40 points de contrôle", { ancre: "middle", c: C.accent, gras: true });
+    if (k === 4) g.texte(320, 40, "en rose : les écarts à minimiser", { ancre: "middle", c: C.magenta, gras: true });
+  },
+},
+
+degres: {
+  fichier: "tp_bspline_normal.py", debut: 34,
+  code: `tt = np.linspace(0, 1, 500)
+fig, axs = plt.subplots(2, 2, figsize=(10, 10))
+for ax, p in zip(axs.ravel(), [1, 2, 3, 4]):
+    spl, ctrl = bspline(p)
+    c = spl(tt)
+    ax.plot(x, y, "k.", label="contour initial")
+    ax.plot(ctrl[:, 0], ctrl[:, 1], "r--o", ms=4, lw=0.8, label="points de contrôle")
+    ax.plot(c[:, 0], c[:, 1], "b-", label="B-spline")
+    err = np.linalg.norm(spl(t) - pts_closed, axis=1)
+    ax.set_title(f"degré p={p}  (erreur max = {err.max():.2f})")
+    ax.axis("equal"); ax.legend(fontsize=7)
+    print(f"p={p} : erreur moyenne {err.mean():.3f}, max {err.max():.3f}")
+plt.tight_layout(); plt.savefig("fig2_bspline_degres.png", dpi=120); plt.close()`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "On construit la B-spline pour les degrés 1 à 4, on les dessine dans 4 cases et on mesure l'écart avec le contour.", img: "../fig2_bspline_degres.png" },
+    { l: [34], titre: "Échantillonner la courbe", texte: "Pour dessiner la courbe, on la calcule en 500 valeurs de t régulières entre 0 et 1.", ex: "tt = 0 ; 0,002 ; 0,004 ; … ; 1" },
+    { l: [36, 37, 38], titre: "Un degré par case", texte: "Pour chaque degré p, on construit la B-spline et on l'évalue sur les 500 valeurs.", ex: "p = 1, 2, 3, 4" },
+    { l: [39, 40, 41], titre: "Les trois tracés du sujet", texte: "Les points du contour en noir, les points de contrôle en rouge pointillé, la courbe en bleu.", img: "../fig2_bspline_degres.png" },
+    { l: [42], titre: "Mesurer l'erreur", texte: "Pour chaque mesure, distance entre le point et la courbe au même t.", ex: "erreur moyenne : p=1 → 0,560   p=2 → 0,344   p=3 → 0,382   p=4 → 0,381" },
+    { l: [43, 44, 45, 46], titre: "Résultat", texte: "Degré 1 : des angles. Dès le degré 2, la courbe est lisse. Le degré 3 donne la plus petite erreur maximale.", ex: "erreur max : 2,526 → 1,903 → 1,622 → 1,647", img: "../fig2_bspline_degres.png" },
+  ],
+  dessin(g, k) {
+    const em = [0.560, 0.344, 0.382, 0.381], ex = [2.526, 1.903, 1.622, 1.647];
+    if (k === 4) {
+      em.forEach((v, i) => { const x = 110 + i * 125; g.rect(x, 340 - v * 450, 40, v * 450, C.accent, { neuf: true }); g.rect(x + 44, 340 - ex[i] * 100, 40, ex[i] * 100, C.magenta, { neuf: true, op: .8 }); g.texte(x + 42, 370, "p = " + (i + 1), { ancre: "middle", gras: true }); });
+      g.rect(120, 400, 14, 14, C.accent); g.texte(140, 412, "erreur moyenne", { t: 14 }); g.rect(300, 400, 14, 14, C.magenta); g.texte(320, 412, "erreur max (÷ 4)", { t: 14 });
+      return;
+    }
+    const n = 30; for (let i = 0; i <= n; i++) g.point(60 + i * 17.3, 220, { r: 3, c: C.accent, neuf: k === 1 });
+    g.texte(320, 260, k === 1 ? "500 valeurs de t (on en montre 31)" : "p = 1 → 2 → 3 → 4", { ancre: "middle", c: C.gris });
+  },
+},
+
+modif: {
+  fichier: "tp_bspline_normal.py", debut: 48,
+  code: `# modification d'un point de contrôle
+spl, ctrl = bspline(3)
+ctrl2 = ctrl.copy()
+ctrl2[5] += [10, 10]
+spl2 = type(spl)(spl.t, ctrl2, spl.k)
+plt.figure(figsize=(5, 5))
+plt.plot(x, y, "k.", label="contour initial")
+plt.plot(*spl(tt).T, "b-", label="avant")
+plt.plot(*spl2(tt).T, "g-", label="après")
+plt.plot(*ctrl2.T, "r--o", ms=3, lw=0.6)
+plt.axis("equal"); plt.legend(); plt.title("Effet d'un point de contrôle déplacé")
+plt.savefig("fig3_modif_controle.png", dpi=120); plt.close()`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "On déplace un seul point de contrôle et on compare la courbe avant et après. Le sujet demande d'observer l'effet.", img: "../fig3_modif_controle.png" },
+    { l: [49, 50], titre: "Une copie", texte: "On part de la B-spline de degré 3 et on copie ses points de contrôle, pour garder l'original intact.", ex: "ctrl2 = copie des 40 points" },
+    { l: [51], titre: "Déplacer le point n° 5", texte: "On ajoute 10 en x et 10 en y au 6e point de contrôle.", ex: "ctrl2[5] += [10, 10]" },
+    { l: [52], titre: "Même nœuds, mêmes fonctions", texte: "On reconstruit une B-spline avec les mêmes nœuds et le même degré, seuls les points changent.", ex: "type(spl)(nœuds, points, degré)" },
+    { l: [53, 54, 55, 56, 57, 58, 59], titre: "Le résultat", texte: "Seul un petit morceau de la courbe bouge (en vert), autour du point déplacé. Le reste ne change pas : c'est le contrôle local.", img: "../fig3_modif_controle.png" },
+  ],
+  dessin(g, k) {
+    const P = PTS.filter((_, i) => i % 2 === 0);
+    const Q = P.map((p, i) => i === 5 ? [p[0] + 10, p[1] + 10] : p);
+    g.courbe(bspFermee(P).map(E), C.ciel, { w: 3, op: k >= 3 ? .5 : 1 });
+    P.forEach((p, i) => g.point(...E(p), { r: i === 5 ? 8 : 4, c: i === 5 ? C.magenta : C.encre }));
+    if (k >= 2) { g.fleche(...E(P[5]), ...E(Q[5]), C.magenta, { neuf: k === 2 }); g.point(...E(Q[5]), { r: 8, c: C.magenta, neuf: k === 2 }); g.texte(E(Q[5])[0] + 12, E(Q[5])[1], "+ (10, 10)", { c: C.magenta, gras: true }); }
+    if (k >= 3) g.courbe(bspFermee(Q).map(E), C.sarcelle, { w: 3.5, neuf: true });
+  },
+},
+
+chaikin: {
+  fichier: "tp_bspline_milieux.py", debut: 46,
+  code: `for essai in range(1, nb + 1):           # essai = 1, 2, ..., nb
+    n = len(X)
+    Xnew = []
+    Ynew = []
+
+    for i in range(n):
+        j = i + 1                        # le point suivant
+        if j == n:                       # si on est au dernier point,
+            j = 0                        # le suivant c'est le premier (contour fermé)
+
+        # point au quart du segment (proche du point i)
+        Xnew.append(0.75 * X[i] + 0.25 * X[j])
+        Ynew.append(0.75 * Y[i] + 0.25 * Y[j])
+        # point aux trois quarts du segment (proche du point j)
+        Xnew.append(0.25 * X[i] + 0.75 * X[j])
+        Ynew.append(0.25 * Y[i] + 0.75 * Y[j])
+        # l'ancien point i n'est PAS remis : c'est lui le coin qu'on coupe`,
+  etapes: [
+    { l: [], titre: "L'idée", texte: "Mon idée de départ : mettre un point au milieu de chaque segment. Mais un milieu est sur le segment, la forme ne change pas. La correction : couper chaque coin.", ex: "algorithme de Chaikin" },
+    { l: [46], titre: "Plusieurs passes", texte: "On répète l'opération nb fois (3 par défaut). Chaque passe part du résultat de la précédente.", ex: "python tp_bspline_milieux.py 3" },
+    { l: [47, 48, 49], titre: "Une nouvelle liste", texte: "On repart de listes vides pour les nouveaux points.", ex: "n = 80 au premier passage" },
+    { l: [51, 52, 53, 54], titre: "Chaque segment [i, j]", texte: "j est le point suivant. Pour le dernier point, le suivant est le premier : le contour est fermé.", ex: "i = 79 → j = 0" },
+    { l: [56, 57, 58], titre: "Le point au quart", texte: "3/4 du point i plus 1/4 du point j : un point sur le segment, près de i.", ex: "0,75·P + 0,25·Q" },
+    { l: [59, 60, 61], titre: "Le point aux trois quarts", texte: "Pareil de l'autre côté, près de j.", ex: "0,25·P + 0,75·Q" },
+    { l: [62], titre: "On saute l'ancien point", texte: "Le point i était le coin. Il n'est pas remis : le coin est coupé en deux angles plus doux. Le nombre de points double.", ex: "80 → 160 → 320 → 640", anim: true },
+  ],
+  dessin(g, k) {
+    const P = [[120, 360], [200, 90], [450, 70], [540, 330], [330, 380]];
+    if (k <= 3) {
+      g.courbe([...P, P[0]], C.encre, { w: 2.5 });
+      P.forEach((p, i) => { g.point(...p, { r: 7 }); g.texte(p[0] + 12, p[1] - 10, "P" + i, { gras: true }); });
+      if (k === 3) { g.ligne(...P[4], ...P[0], C.magenta, { w: 5, neuf: true }); g.texte(225, 395, "4 → 0", { c: C.magenta, gras: true }); }
+      return;
+    }
+    g.courbe([...P, P[0]], C.clair, { w: 2 });
+    P.forEach((p, i) => g.point(...p, { r: 6, c: k >= 6 ? C.clair : C.encre }));
+    const a = P[1], b = P[2];
+    if (k >= 4 && k < 6) {
+      g.ligne(...a, ...b, C.accent, { w: 4 });
+      g.point(...lerp(a, b, .25), { r: 9, c: C.accent, neuf: k === 4 }); g.texte(lerp(a, b, .25)[0] - 10, lerp(a, b, .25)[1] - 16, "1/4", { c: C.accent, gras: true });
+      if (k === 5) { g.point(...lerp(a, b, .75), { r: 9, c: C.magenta, neuf: true }); g.texte(lerp(a, b, .75)[0] - 10, lerp(a, b, .75)[1] - 16, "3/4", { c: C.magenta, gras: true }); }
+    }
+  },
+  anim(g, t) {
+    const P = [[120, 360], [200, 90], [450, 70], [540, 330], [330, 380]];
+    const n = Math.floor(t / 1.2) % 5;
+    let Q = P; for (let i = 0; i < n; i++) Q = chaikin(Q);
+    g.courbe([...Q, Q[0]], C.magenta, { w: 3 });
+    Q.forEach(p => g.point(...p, { r: n > 2 ? 2 : 4, c: C.magenta }));
+    g.texte(320, 230, `passe ${n} : ${Q.length} points`, { ancre: "middle", c: C.magenta, gras: true, t: 20 });
+  },
+},
+};
+
+const ANIMS = {
+  "anim-contour": (svg, t) => {
+    svg.innerHTML = ""; const g = outils(svg);
+    const n = Math.min(80, Math.floor((t % 7) * 30));
+    PTS.slice(0, n).forEach(p => g.point(...E(p), { r: 3.5 }));
+    if (t % 7 > 3) { const c = bspFermee(PTS), m = Math.floor(Math.min(1, (t % 7 - 3) / 2.5) * (c.length - 1)); g.courbe(c.slice(0, m + 1).map(E), ACCENT, { w: 3.5 }); }
+  },
+  "titre-contour": (grp, t) => {
+    if (grp.dataset.fait) return; grp.dataset.fait = 1; const g = outils(grp);
+    const T = p => [950 + (p[0] - 7.5) * 5, 820 - (p[1] - 8.8) * 5];
+    PTS.forEach(p => g.point(...T(p), { r: 3, c: "#c4b5fd" }));
+    g.courbe(bspFermee(PTS).map(T), ACCENT, { w: 3, neuf: true, op: .7 });
+  },
+};
+</script>
+<script src="deck.js"></script>
+</body>
+</html>

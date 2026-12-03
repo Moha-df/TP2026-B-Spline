@@ -4,7 +4,7 @@ Le sujet est dans `TP-B-spline.pdf`, les points du contour dans `points_contour_
 
 Il y a **deux versions** du TP :
 
-## Version moi : `tp_bspline_milieux.py`
+## Ma méthode : `tp_bspline_milieux.py`
 
 ### L'idée de départ (et pourquoi elle ne marchait pas)
 
@@ -44,7 +44,7 @@ python tp_bspline_milieux.py 5
 Remarque : vers (20, 55), la courbe se croise. Ça vient des points du fichier : le contour se croise
 déjà à cet endroit, ce n'est pas un bug de la méthode.
 
-## Version Claude : `tp_bspline_normal.py`
+## Version classique : `tp_bspline_normal.py`
 
 La méthode classique du sujet.
 - charge les points et les affiche (`fig1_nuage.png`) ;
@@ -76,7 +76,7 @@ On obtient une grille de 5 × 80 points, et on construit la surface qui « habil
 
 Les deux versions utilisent la même grille, donc on peut les comparer.
 
-### Version moi : `tp_surface_milieux.py`
+### Ma méthode : `tp_surface_milieux.py`
 
 C'est la même idée que pour la courbe, **couper les coins (Chaikin)**, mais dans les deux sens :
 
@@ -92,7 +92,7 @@ python tp_surface_milieux.py 3
 
 ![Surface par coins coupés](fig5_surface_coins_coupes.png)
 
-### Version Claude : `tp_surface_normal.py`
+### Version classique : `tp_surface_normal.py`
 
 C'est la définition classique d'une surface B-spline, le **produit tensoriel** :
 
@@ -115,7 +115,7 @@ python tp_surface_normal.py
 ![Surface B-spline bicubique](fig6_surface_bspline.png)
 
 **Différence entre les deux** : ma version donne une surface de degré 2 par subdivision, avec seulement des
-moyennes de points. La version Claude donne une surface de degré 3, définie par une formule : on peut
+moyennes de points. La version classique donne une surface de degré 3, définie par une formule : on peut
 l'évaluer en n'importe quel `(u, v)`, choisir le degré et déplacer un point de contrôle sans tout recalculer.
 
 Remarque : vers (20, 55), le contour du fichier se croise déjà, donc la surface se croise aussi à cet endroit.
@@ -123,3 +123,7 @@ Remarque : vers (20, 55), le contour du fichier se croise déjà, donc la surfac
 ## Modules nécessaires
 
 `numpy`, `scipy`, `matplotlib`
+
+## Présentation
+
+`presentation/index.html` (ouvrir dans un navigateur) : le code expliqué bloc par bloc, avec les liens vers le cours. Flèche droite pour avancer ligne par ligne, F pour le plein écran, N pour les notes.
