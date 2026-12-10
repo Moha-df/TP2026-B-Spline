@@ -50,7 +50,8 @@ function afficherEtape(s) {
   const ex = s.querySelector(".explic");
   ex.classList.add("change");
   setTimeout(() => {
-    ex.querySelector(".pas").textContent = k === 0 ? "VUE D'ENSEMBLE" : `ÉTAPE ${k} / ${b.etapes.length - 1}`;
+    ex.querySelector(".pas").textContent = (k === 0 ? "VUE D'ENSEMBLE" : `ÉTAPE ${k} / ${b.etapes.length - 1}`) + (e.aff ? " · AFFICHAGE, NON DÉTAILLÉ" : "");
+    ex.classList.toggle("affichage", !!e.aff);
     ex.querySelector("h3").textContent = e.titre;
     ex.querySelector("p").textContent = e.texte;
     ex.querySelector(".ex").innerHTML = e.ex || "";

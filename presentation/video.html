@@ -162,7 +162,7 @@ n1: {
     { l: [9], titre: "Lire le CSV", texte: "loadtxt lit le fichier en un tableau. delimiter=\",\" car les colonnes sont séparées par des virgules, skiprows=1 pour sauter la ligne d'en-tête.", sortie: "index,x,y        ← sautée (skiprows=1)\n0,18.2,41.965\n1,19.413,34.573\n2,24.487,28.591\n…\n→ data.shape = (80, 3)" },
     { l: [10, 11], titre: "Séparer et regrouper", texte: "La colonne 0 est l'index, inutile. x et y sont les colonnes 1 et 2. column_stack les recolle en un tableau de points.", ex: "pts.shape = (80, 2)" },
     { l: [12], titre: "Fermer le contour", texte: "Le contour fait le tour de la pièce. On recopie le premier point à la fin pour que la courbe revienne à son départ.", ex: "pts_closed.shape = (81, 2) · pts_closed[80] = pts[0]" },
-    { l: [14, 15, 16, 17], titre: "Première figure", texte: "Les points en noir (\"k.\"), axes à la même échelle pour ne pas déformer la pièce, puis on enregistre.", img: "../fig1_nuage.png" },
+    { l: [14, 15, 16, 17], aff: true, titre: "Première figure", texte: "Le dessin du nuage de points. Pas détaillé.", img: "../fig1_nuage.png" },
   ],
   dessin(g, k) {
     const P = dessinerContour(g, { lien: k >= 4 });
@@ -215,14 +215,12 @@ n3: {
   fichier: "tp_bspline_normal.py", de: 33, a: 46,
   img: "../fig2_bspline_degres.png",
   etapes: [
-    { l: [], titre: "Ce que fait ce bloc", texte: "On calcule la B-spline pour les degrés 1, 2, 3 et 4, on les dessine dans une grille 2 × 2 et on mesure l'erreur de chacune." },
-    { l: [34], titre: "Où évaluer la courbe", texte: "500 valeurs de t entre 0 et 1 pour avoir un tracé bien lisse. Elles n'ont rien à voir avec les 81 t des données.", ex: "tt = [0, 0,002, 0,004, …, 1]" },
-    { l: [35, 36], titre: "Une case par degré", texte: "subplots(2, 2) crée 4 graphiques. axs.ravel() les met dans une liste simple, et zip associe chaque case à un degré.", ex: "(case 1, p=1) (case 2, p=2) (case 3, p=3) (case 4, p=4)" },
-    { l: [37, 38], titre: "Calculer et évaluer", texte: "On appelle notre fonction, puis on évalue la spline sur les 500 valeurs : c contient 500 points (x, y)." },
-    { l: [39, 40, 41], titre: "Trois tracés", texte: "Les points du contour en noir, les points de contrôle en rouge reliés en pointillés, et la B-spline en bleu." },
+    { l: [], titre: "Ce que fait ce bloc", texte: "On calcule la B-spline pour les degrés 1, 2, 3 et 4, et on mesure l'erreur de chacune." },
+    { l: [34, 35, 36], aff: true, titre: "Préparer la figure", texte: "500 valeurs de t pour tracer une courbe lisse, et une grille de 4 graphiques, un par degré." },
+    { l: [37, 38], titre: "Calculer et évaluer", texte: "On appelle notre fonction bspline pour le degré p, puis on évalue la courbe sur les 500 valeurs." },
+    { l: [39, 40, 41, 43, 44, 46], aff: true, titre: "Les tracés", texte: "Points du contour, points de contrôle, courbe, titre et enregistrement. Pas détaillé." },
     { l: [42], titre: "L'erreur", texte: "On évalue la spline aux t des données et on mesure la distance à chaque vrai point. norm(..., axis=1) donne une distance par ligne.", ex: "err[k] = ‖C(tₖ) − Qₖ‖" },
-    { l: [43, 44, 45], titre: "Titre et console", texte: "L'erreur max va dans le titre, la moyenne et le max dans la console.", sortie: "p=1 : erreur moyenne 0.560, max 2.526\np=2 : erreur moyenne 0.344, max 1.903\np=3 : erreur moyenne 0.382, max 1.622\np=4 : erreur moyenne 0.381, max 1.647" },
-    { l: [46], titre: "Ce qu'on voit", texte: "Degré 1 : des segments droits, des angles. Degré 2 et plus : courbe lisse. Le degré 3 a la plus petite erreur max ; le degré 4 n'apporte rien de plus." },
+    { l: [45], titre: "Les résultats", texte: "Degré 1 : des segments droits. Degré 2 et plus : courbe lisse. Le degré 3 a la plus petite erreur max ; le degré 4 n'apporte rien.", sortie: "p=1 : erreur moyenne 0.560, max 2.526\np=2 : erreur moyenne 0.344, max 1.903\np=3 : erreur moyenne 0.382, max 1.622\np=4 : erreur moyenne 0.381, max 1.647" },
   ],
 },
 
@@ -233,8 +231,7 @@ n4: {
     { l: [49, 50], titre: "Partir de la cubique", texte: "On reprend la B-spline de degré 3 et on copie ses points de contrôle. Sans copy, on modifierait aussi ceux de la courbe d'origine.", ex: "ctrl2 = ctrl.copy()" },
     { l: [51], titre: "Déplacer le point 5", texte: "On ajoute 10 en x et 10 en y au 6e point de contrôle (on compte à partir de 0).", ex: "ctrl2[5] += [10, 10]" },
     { l: [52], titre: "Une nouvelle spline", texte: "type(spl) est la classe BSpline. On en crée une avec les mêmes nœuds (spl.t), le même degré (spl.k) et les points modifiés." },
-    { l: [53, 54, 55, 56, 57, 58], titre: "Avant / après", texte: "La courbe ne bouge qu'autour du point déplacé. Le reste est identique : N₅,₃ n'est non nulle que sur 4 intervalles de nœuds.", img: "../fig3_modif_controle.png" },
-    { l: [59], titre: "Enregistrer", texte: "La figure est enregistrée dans fig3_modif_controle.png." },
+    { l: [53, 54, 55, 56, 57, 58, 59], aff: true, titre: "Avant / après", texte: "Le tracé des deux courbes. Pas détaillé. On y voit que seule la zone autour du point déplacé bouge.", img: "../fig3_modif_controle.png" },
   ],
   dessin(g, k) {
     const Q = CTRL.map(p => [...p]), moved = k >= 2;
@@ -287,7 +284,7 @@ m3: {
   fichier: "tp_bspline_milieux.py", de: 43, a: 62,
   etapes: [
     { l: [], titre: "Le cœur de l'algorithme", texte: "Pour chaque passage, on parcourt tous les segments du contour et on fabrique la nouvelle liste de points.", anim: true },
-    { l: [44], titre: "Une grande figure", texte: "Une colonne par passage et deux lignes : la largeur dépend de nb." , ex: "nb = 3 → figure de 15 × 10 pouces" },
+    { l: [44], aff: true, titre: "La figure", texte: "La figure qui recevra les dessins. Pas détaillé." },
     { l: [46, 47, 48, 49], titre: "Un passage", texte: "essai va de 1 à nb. À chaque passage, n est le nombre de points actuel, et on part de deux listes vides." },
     { l: [51, 52, 53, 54], titre: "Le point suivant", texte: "Pour chaque point i, le suivant est i + 1. Sauf pour le dernier : son suivant est le premier, puisque le contour est fermé." },
     { l: [56, 57, 58], titre: "Le point au quart", texte: "0,75 du point i plus 0,25 du point j : un point sur le segment, proche de i.", ex: "P = (0, 0), Q = (4, 0) → (1, 0)" },
@@ -317,10 +314,8 @@ m4: {
   fichier: "tp_bspline_milieux.py", de: 64, a: 89,
   img: "../fig4_coins_coupes.png",
   etapes: [
-    { l: [], titre: "Ce que fait ce bloc", texte: "Pour chaque passage, deux dessins : la forme entière en haut, un zoom sur un coin en bas. Puis les nouveaux points deviennent les points courants." },
-    { l: [66, 67, 68, 69, 70], titre: "La forme entière", texte: "subplot(2, nb, essai) choisit la case du haut. Points de départ en noir, nouveau contour en rose. Xnew + [Xnew[0]] répète le premier point pour fermer le tracé." },
-    { l: [73, 74, 75, 76, 77, 78], titre: "Le zoom", texte: "La case du bas, nb + essai. On trace avant (noir) et après (rose) avec leurs points, pour voir chaque coin coupé." },
-    { l: [79, 80, 81], titre: "Le cadrage", texte: "xlim et ylim fixent la fenêtre sur x de 0 à 30 et y de 30 à 60 : une zone avec des coins bien pointus au départ." },
+    { l: [], titre: "Ce que fait ce bloc", texte: "Le dessin de chaque passage, puis la préparation du passage suivant." },
+    { l: [66, 67, 68, 69, 70, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81], aff: true, titre: "Le dessin", texte: "En haut la forme entière, en bas un zoom sur un coin pour voir qu'il est coupé. Pas détaillé." },
     { l: [84, 85], titre: "Passer au suivant", texte: "Les nouveaux points deviennent les points de départ du passage suivant. C'est ce qui fait doubler le nombre de points à chaque fois." },
     { l: [87, 88, 89], titre: "Fin", texte: "On enregistre la figure et on affiche le nombre final de points.", sortie: "fini, il y a 640 points à la fin" },
   ],

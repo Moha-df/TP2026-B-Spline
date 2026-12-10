@@ -64,3 +64,7 @@ table.res td.n { white-space: nowrap; }
 #pointeur { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #ef1c3a; border: 1.5px solid #fff; box-shadow: 0 0 6px 1px #ef1c3a88; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .2s, transform 45ms linear; }
 #pointeur.visible { opacity: 1; }
 .mode-presentateur #scene { cursor: none; }
+
+/* étapes d'affichage (bibliothèques graphiques) : présentées sans détail */
+.code-slide .explic.affichage { border-left-color: #94a3b8; }
+.code-slide .explic.affichage .pas { color: #64748b; }
