@@ -59,3 +59,8 @@ html, body { background: #121a2f; }
 .instantane *, .instantane *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
 #pupitre .aide { font: 13px "Fragment", monospace; color: #475569; }
 table.res td.n { white-space: nowrap; }
+
+/* pointeur rouge (souris du présentateur, filmé par OBS) */
+#pointeur { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: #ef1c3a; border: 3px solid #fff; box-shadow: 0 0 0 6px #ef1c3a40, 0 0 22px 6px #ef1c3a99; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .2s, transform 45ms linear; }
+#pointeur.visible { opacity: 1; }
+.mode-presentateur #scene { cursor: none; }

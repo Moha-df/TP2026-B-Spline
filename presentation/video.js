@@ -151,6 +151,36 @@ function pupitre() {
   lire(); setInterval(lire, 1000);
 }
 
+// pointeur rouge : la souris du présentateur, en coordonnées de la diapo (1600 × 900)
+const point = document.createElement("div");
+point.id = "pointeur";
+scene.appendChild(point);
+function placerPointeur(p) {
+  point.classList.toggle("visible", !!p.visible);
+  if (p.visible) point.style.transform = `translate(${p.x}px, ${p.y}px)`;
+}
+function envoyerPointeur() {
+  let dernier = 0, attente = null;
+  const envoyer = p => fetch("/pointeur", { method: "POST", body: JSON.stringify(p) }).catch(() => {});
+  scene.addEventListener("mousemove", e => {
+    const r = scene.getBoundingClientRect();
+    const p = { x: (e.clientX - r.left) / r.width * 1600, y: (e.clientY - r.top) / r.height * 900, visible: true };
+    placerPointeur(p);
+    clearTimeout(attente);
+    if (performance.now() - dernier > 30) { dernier = performance.now(); envoyer(p); }
+    else attente = setTimeout(() => envoyer(p), 35);   // la dernière position part toujours
+  });
+  scene.addEventListener("mouseleave", () => { clearTimeout(attente); placerPointeur({ visible: false }); envoyer({ visible: false }); });
+}
+function suivrePointeur() {
+  let enCours = false;
+  setInterval(() => {
+    if (enCours) return;
+    enCours = true;
+    fetch("/pointeur").then(r => r.json()).then(placerPointeur).catch(() => {}).finally(() => { enCours = false; });
+  }, 30);
+}
+
 // vue propre : suit le présentateur
 function suivre() {
   let v = -1;
@@ -177,8 +207,8 @@ chargerSources().then(src => {
   document.querySelectorAll(".code-diapo").forEach(s => construireCode(s, src));
   slides.forEach((s, i) => s.insertAdjacentHTML("beforeend", `<div class="pied"><span>${typeof TITRE_PIED !== "undefined" ? TITRE_PIED : ""}</span><span>${i + 1} / ${slides.length}</span></div><div class="cam-zone"></div>`));
   addEventListener("resize", ajuster); ajuster();
-  if (MODE === "presentateur") pupitre();
-  if (MODE === "propre") suivre();
+  if (MODE === "presentateur") { pupitre(); envoyerPointeur(); }
+  if (MODE === "propre") { suivre(); suivrePointeur(); }
   else {
     addEventListener("keydown", e => {
       if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); suivant(); }
@@ -187,7 +217,8 @@ chargerSources().then(src => {
       else if (e.key === "End") aller(slides.length - 1);
       else if (e.key.toLowerCase() === "f" && MODE === "normal") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     });
-    scene.addEventListener("click", e => (e.clientX > scene.getBoundingClientRect().left + scene.getBoundingClientRect().width / 3 ? suivant : precedent)());
+    // en vue présentateur, la souris sert à pointer : on n'avance qu'au clavier
+    if (MODE === "normal") scene.addEventListener("click", e => (e.clientX > scene.getBoundingClientRect().left + scene.getBoundingClientRect().width / 3 ? suivant : precedent)());
   }
   requestAnimationFrame(boucle);
   const h = location.hash.slice(1).split(".");
