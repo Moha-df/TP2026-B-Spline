@@ -16,21 +16,18 @@
 <section class="slide centre" data-id="titre">
   <svg id="anim-titre" viewBox="0 0 640 520" style="position:absolute;right:90px;top:70px;width:620px;height:500px" data-a></svg>
   <p class="etiquette" data-a>Modélisation de scènes numérisées · TP</p>
-  <h1 data-a style="--i:1">B-splines :<br>du nuage de points<br>à la surface</h1>
-  <p class="gris" data-a style="--i:2;margin-top:24px;max-width:640px">Quatre programmes, tout le code, bloc par bloc.</p>
+  <h1 data-a style="--i:1">B-splines :<br>du nuage de points<br>à la courbe</h1>
+  <p class="gris" data-a style="--i:2;margin-top:24px;max-width:640px">Deux programmes, tout le code, bloc par bloc.</p>
   <p class="gris petit" data-a style="--i:3;margin-top:36px">Mohamed Defranceschi · Python, NumPy, SciPy, Matplotlib</p>
 </section>
 
 <section class="slide" data-id="sujet">
   <p class="etiquette" data-a>Le sujet</p>
-  <h2 data-a style="--i:1">80 points d'un contour, deux méthodes, deux dimensions</h2>
-  <div class="deux libre-cam" style="gap:30px;align-items:start">
+  <h2 data-a style="--i:1">80 points d'un contour, deux méthodes</h2>
+  <div style="max-width:820px">
     <div class="carte" data-a style="--i:2"><span class="pastille">courbe</span><h3>Reconstruire le contour</h3>
       <p class="petit gris"><b>tp_bspline_normal.py</b> : la méthode classique, B-spline par moindres carrés avec SciPy, degrés 1 à 4.</p>
       <p class="petit gris" style="margin-top:10px"><b>tp_bspline_milieux.py</b> : ma méthode, couper les coins (Chaikin), sans bibliothèque de calcul.</p></div>
-    <div class="carte" data-a style="--i:3"><span class="pastille">surface</span><h3>Passer en 3D</h3>
-      <p class="petit gris"><b>tp_surface_normal.py</b> : surface B-spline bicubique, produit tensoriel des fonctions de base.</p>
-      <p class="petit gris" style="margin-top:10px"><b>tp_surface_milieux.py</b> : la même idée de coins coupés, sur une grille de points.</p></div>
   </div>
   <img src="../fig1_nuage.png" alt="" class="img" data-a style="--i:4;position:absolute;left:56px;top:560px;height:250px">
   <p class="petit gris" data-a style="--i:5;position:absolute;left:340px;top:640px;max-width:600px">Le fichier <b>points_contour_piece_bspline.csv</b> : 80 lignes « index, x, y » qui font le tour d'une pièce.</p>
@@ -88,25 +85,6 @@
   <p class="petit gris" data-a style="--i:3;position:absolute;left:1000px;top:200px;width:520px">En haut : la forme entière, les points de départ en noir. En bas : un zoom sur la zone x de 0 à 30, y de 30 à 60. Après chaque passage, l'angle est plus doux. La limite est une B-spline de degré 2 dont les 80 points de départ sont les points de contrôle.</p>
 </section>
 
-<section class="slide code-diapo" data-code="s1"><p class="etiquette">tp_surface_normal.py · 1 / 5</p><h2>Surface : la grille de contrôle</h2></section>
-<section class="slide code-diapo" data-code="s2"><p class="etiquette">tp_surface_normal.py · 2 / 5</p><h2>Les fonctions de base</h2></section>
-<section class="slide code-diapo" data-code="s3"><p class="etiquette">tp_surface_normal.py · 3 / 5</p><h2>Le produit tensoriel</h2></section>
-<section class="slide code-diapo" data-code="s4"><p class="etiquette">tp_surface_normal.py · 4 / 5</p><h2>Dessiner la surface</h2></section>
-<section class="slide code-diapo" data-code="s5"><p class="etiquette">tp_surface_normal.py · 5 / 5</p><h2>La figure et la vérification</h2></section>
-
-<section class="slide code-diapo" data-code="sm1"><p class="etiquette">tp_surface_milieux.py · 1 / 4</p><h2>Surface à ma façon : l'idée</h2></section>
-<section class="slide code-diapo" data-code="sm2"><p class="etiquette">tp_surface_milieux.py · 2 / 4</p><h2>Construire la grille d'étages</h2></section>
-<section class="slide code-diapo" data-code="sm3"><p class="etiquette">tp_surface_milieux.py · 3 / 4</p><h2>Couper les coins en 3D</h2></section>
-<section class="slide code-diapo" data-code="sm4"><p class="etiquette">tp_surface_milieux.py · 4 / 4</p><h2>Étages, puis colonnes</h2></section>
-
-<section class="slide" data-id="res_surface">
-  <p class="etiquette" data-a>Résultat · surfaces</p>
-  <h2 data-a style="--i:1">Deux chemins vers la même pièce lisse</h2>
-  <img class="img" src="../fig5_surface_coins_coupes.png" alt="" data-a style="--i:2;width:1000px">
-  <p class="petit" data-a style="--i:3;margin:10px 0 14px">Coins coupés : la grille passe de 5 × 80 à 40 × 640 en trois passages.</p>
-  <img class="img" src="../fig6_surface_bspline.png" alt="" data-a style="--i:4;width:800px">
-</section>
-
 <section class="slide" data-id="comparaison">
   <p class="etiquette" data-a>Comparaison</p>
   <h2 data-a style="--i:1">Les deux méthodes côte à côte</h2>
@@ -116,7 +94,6 @@
     <tr><td>degré</td><td>au choix (1 à 4 testés)</td><td>toujours 2</td></tr>
     <tr><td>points de contrôle</td><td>40, calculés par moindres carrés</td><td>les 80 points du fichier</td></tr>
     <tr><td>résultat</td><td>une fonction qu'on évalue où on veut</td><td>une liste de points qui double à chaque passage</td></tr>
-    <tr><td>surface</td><td>produit tensoriel avec einsum</td><td>Chaikin sur les étages puis sur les colonnes</td></tr>
   </table>
 </section>
 
@@ -125,15 +102,15 @@
   <h2 data-a style="--i:1">Ce que j'ai retenu</h2>
   <ul class="liste libre-cam" style="max-width:1080px">
     <li data-a style="--i:2">Le <b>paramétrage</b> compte : la longueur de corde donne à chaque point un t proportionnel au chemin parcouru.</li>
-    <li data-a style="--i:3">Le <b>vecteur de nœuds</b> fixe tout : clamped pour passer par les extrémités, périodique pour fermer sans couture.</li>
+    <li data-a style="--i:3">Le <b>vecteur de nœuds</b> fixe tout : avec des nœuds clamped, la courbe part du premier point de contrôle et finit au dernier.</li>
     <li data-a style="--i:4">Un point de contrôle déplacé ne change la courbe que <b>localement</b>, sur p + 1 intervalles.</li>
-    <li data-a style="--i:5">Couper les coins est une façon simple d'obtenir une <b>B-spline de degré 2</b>, et elle passe directement en 3D.</li>
+    <li data-a style="--i:5">Couper les coins est une façon simple d'obtenir une <b>B-spline de degré 2</b>.</li>
   </ul>
 </section>
 
 <section class="slide centre" data-id="fin">
   <h1 data-a>Merci.</h1>
-  <p class="gris" data-a style="--i:1;margin-top:22px">Code : tp_bspline_normal.py · tp_bspline_milieux.py · tp_surface_normal.py · tp_surface_milieux.py</p>
+  <p class="gris" data-a style="--i:1;margin-top:22px">Code : tp_bspline_normal.py · tp_bspline_milieux.py</p>
 </section>
 
 </div>
@@ -349,174 +326,6 @@ m4: {
   ],
 },
 
-s1: {
-  fichier: "tp_surface_normal.py", de: 1, a: 28,
-  etapes: [
-    { l: [], titre: "Passer en 3D", texte: "On empile le contour sur 5 étages pour faire une grille de points de contrôle, puis on calcule une surface B-spline dessus.", img: "../fig6_surface_bspline.png" },
-    { l: [3], titre: "La formule", texte: "Une double somme : une fonction de base en u (autour) fois une fonction de base en v (en hauteur), fois le point de contrôle Pᵢⱼ.", ex: "S(u, v) = Σᵢ Σⱼ Nᵢ,ₚ(u) · Mⱼ,q(v) · Pᵢⱼ" },
-    { l: [5, 6, 7], titre: "Deux directions, deux types de nœuds", texte: "Autour, la surface doit se refermer sans couture : B-spline périodique. En hauteur, elle doit commencer au premier étage et finir au dernier : clamped." },
-    { l: [16, 17, 18], titre: "Le contour et son centre", texte: "data[:, 1:3] garde les colonnes x et y. mean(axis=0) fait la moyenne des 80 points : le centre de la pièce.", ex: "centre ≈ (58,6 ; 54,0)" },
-    { l: [20, 21], titre: "Étages et tailles", texte: "5 étages tous les 10 en z. En bas et en haut le contour est réduit de moitié : la pièce aura des bords arrondis.", ex: "z = 0, 10, 20, 30, 40 · tailles = 0,5 1 1 1 0,5" },
-    { l: [24], titre: "Le tableau des points", texte: "P[j, i] est le point i de l'étage j. Trois coordonnées par point.", ex: "P.shape = (5, 80, 3)" },
-    { l: [25, 26, 27], titre: "Remplir chaque étage", texte: "On agrandit ou réduit le contour autour du centre : centre + s × (contour − centre). Puis on fixe la hauteur z.", ex: "s = 0,5 : chaque point se rapproche de moitié du centre" },
-  ],
-  dessin(g, k) {
-    const H = [0, 10, 20, 30, 40], S = [.5, 1, 1, 1, .5];
-    H.forEach((z, j) => {
-      const on = k >= 4 || j === 2, y = 330 - z * 7, w = 360 * S[j];
-      if (k >= 1) g.el("ellipse", { cx: 320, cy: y, rx: w / 2, ry: 22 * S[j], fill: on ? C.accent : "#e2e8f0", opacity: .18, stroke: on ? C.accent : C.gris, "stroke-width": 2 }, k === 4 ? "fondu" : "");
-      g.texte(560, y + 5, `z = ${z}` + (k >= 4 ? `  ×${fr(S[j], 1)}` : ""), { t: 15, c: C.gris });
-    });
-    if (k === 3) { g.point(320, 190, { r: 8, c: C.magenta, neuf: true }); g.texte(335, 185, "centre", { c: C.magenta, gras: true }); }
-    if (k >= 5) g.texte(40, 40, "P[j, i] : étage j, point i", { mono: true, c: C.accent, gras: true });
-  },
-},
-
-s2: {
-  fichier: "tp_surface_normal.py", de: 30, a: 44,
-  etapes: [
-    { l: [], titre: "Deux fonctions de base", texte: "Chacune renvoie une matrice : une ligne par valeur du paramètre, une colonne par point de contrôle. La case (k, i) est le poids du point i au paramètre k." },
-    { l: [31, 32, 33, 34], titre: "Nœuds uniformes", texte: "Pour le périodique, des nœuds entiers réguliers qui débordent de p de chaque côté.", ex: "n = 80, p = 3 → t = −3, −2, …, 83  (87 nœuds)" },
-    { l: [35], titre: "La matrice de SciPy", texte: "design_matrix calcule toutes les valeurs Nᵢ,ₚ(u) d'un coup. Avec 87 nœuds et le degré 3, il y a 87 − 3 − 1 = 83 fonctions, donc 83 colonnes.", ex: "B.shape = (len(u), 83)" },
-    { l: [36, 37], titre: "Replier la fin sur le début", texte: "Les 3 dernières fonctions doivent utiliser les points 0, 1, 2 pour que la fin rejoigne le début. On ajoute leurs colonnes aux 3 premières et on garde 80 colonnes.", ex: "B[:, :3] += B[:, 80:83]  →  surface fermée sans couture" },
-    { l: [40, 41, 42, 43, 44], titre: "Le cas clamped", texte: "Comme pour la courbe : q + 1 zéros, nœuds intérieurs, q + 1 uns. Avec 5 étages et q = 3, il n'y a qu'un nœud intérieur.", ex: "t = [0, 0, 0, 0, 0,5, 1, 1, 1, 1]" },
-  ],
-  dessin(g, k) {
-    const X = u => 40 + u * 560, Y = v => 320 - v * 250;
-    g.ligne(40, 320, 600, 320, C.gris, { w: 1.5 });
-    if (k === 4) {
-      const U = [0, 0, 0, 0, .5, 1, 1, 1, 1];
-      for (let i = 0; i < 5; i++) g.courbe(Array.from({ length: 121 }, (_, s) => { const v = Math.min(s / 120, 1 - 1e-9); return [X(v), Y(N(i, 3, v, U))]; }), [C.accent, C.sarcelle, C.ciel, C.magenta, C.encre][i], { w: 3, neuf: true });
-      g.texte(320, 360, "5 fonctions, une par étage", { ancre: "middle", gras: true, c: C.accent });
-      return;
-    }
-    const n = 8, p = 3, U = Array.from({ length: n + 2 * p + 1 }, (_, j) => j - p), Xu = u => 40 + u / n * 560;
-    for (let i = 0; i < n + p; i++) {
-      const col = i >= n ? C.magenta : i < p && k === 3 ? C.accent : C.gris;
-      const pts = Array.from({ length: 200 }, (_, s) => { const u = s / 199 * n; let v = N(i, p, u, U); if (k === 3 && i < p) v += N(i + n, p, u, U); return [Xu(u), Y(v * 1.4)]; });
-      if (k === 3 && i >= n) continue;
-      g.courbe(pts, col, { w: col === C.gris ? 2 : 3.5, neuf: k >= 2 });
-    }
-    if (k >= 1) for (let j = 0; j <= n; j++) g.point(Xu(j), 320, { r: 4, c: C.magenta });
-    g.texte(320, 360, k === 3 ? "les fonctions de la fin repliées sur les points 0, 1, 2" : k === 2 ? "en rose : les 3 fonctions en trop" : "fonctions de base périodiques (exemple avec 8 points)", { ancre: "middle", c: k >= 2 ? C.accent : C.gris, gras: k >= 2, t: 15 });
-  },
-},
-
-s3: {
-  fichier: "tp_surface_normal.py", de: 47, a: 55,
-  etapes: [
-    { l: [], titre: "Calculer la surface", texte: "On évalue les deux familles de fonctions de base, puis on combine tous les points de contrôle en une seule opération." },
-    { l: [48], titre: "Tailles de la grille", texte: "P.shape donne le nombre d'étages et le nombre de points par étage.", ex: "nv_ctrl = 5 · nu_ctrl = 80" },
-    { l: [49, 50], titre: "Les valeurs de u et de v", texte: "u fait un tour complet, de 0 à 80 sans prendre 80 (endpoint=False), sinon le premier point serait compté deux fois. v va de 0 à 1.", ex: "300 valeurs de u · 60 valeurs de v" },
-    { l: [51, 52], titre: "Les deux matrices", texte: "Bu donne le poids de chacun des 80 points autour, Bv le poids de chacun des 5 étages.", ex: "Bu : (300, 80) · Bv : (60, 5)" },
-    { l: [53, 54], titre: "einsum : le produit tensoriel", texte: "Les lettres répétées (j, i) sont additionnées, les autres restent. Pour chaque (a, b) et chaque coordonnée c, on fait la double somme de la formule.", ex: "S[a, b, c] = Σⱼ Σᵢ Bv[a, j] · Bu[b, i] · P[j, i, c]" },
-    { l: [55], titre: "Refermer pour le dessin", texte: "On recopie la première colonne à la fin : le tracé fait le tour complet.", ex: "S.shape = (60, 301, 3)" },
-  ],
-  dessin(g, k) {
-    const box = (x, y, w, h, t, c, on) => { g.rect(x, y, w, h, on ? c : "#e2e8f0", { op: on ? .9 : 1, rx: 8, neuf: on }); g.texte(x + w / 2, y + h / 2 + 6, t, { ancre: "middle", mono: true, t: 15, c: on ? "#fff" : C.encre }); };
-    box(30, 150, 90, 120, "Bv 60×5", C.sarcelle, k >= 3);
-    box(150, 60, 160, 60, "Bu 300×80", C.ciel, k >= 3);
-    box(150, 150, 160, 120, "P 5×80×3", C.accent, k >= 1);
-    g.fleche(330, 210, 400, 210, C.gris, {});
-    box(420, 150, 180, 120, "S 60×300×3", C.magenta, k >= 4);
-    if (k === 4) g.texte(320, 330, "\"aj,bi,jic->abc\"", { ancre: "middle", mono: true, t: 22, c: C.magenta, gras: true, neuf: true });
-    if (k === 5) g.texte(510, 300, "+ 1 colonne → 301", { ancre: "middle", c: C.magenta, gras: true, neuf: true });
-    if (k === 2) g.texte(320, 330, "u ∈ [0, 80[ · v ∈ [0, 1]", { ancre: "middle", mono: true, t: 20, c: C.accent, neuf: true });
-  },
-},
-
-s4: {
-  fichier: "tp_surface_normal.py", de: 58, a: 69,
-  img: "../fig6_surface_bspline.png",
-  etapes: [
-    { l: [], titre: "Dessiner", texte: "Une fonction réutilisable : la surface en couleurs, et si on le demande, le réseau des points de contrôle en rouge." },
-    { l: [59, 60], titre: "plot_surface", texte: "Matplotlib veut trois grilles : les x, les y, les z. S[..., 0] prend la coordonnée x de tous les points. rstride et cstride sautent des lignes pour aller plus vite.", ex: "S[..., 0].shape = (60, 301)" },
-    { l: [61, 62, 63, 64], titre: "Les étages du réseau", texte: "On ferme chaque étage en recopiant son premier point, puis on trace chaque étage en rouge." },
-    { l: [65, 66], titre: "Les colonnes du réseau", texte: "transpose(1, 0, 2) échange étages et points : on obtient les colonnes verticales. [::4] en garde une sur quatre pour que le dessin reste lisible." },
-    { l: [67, 68], titre: "Titre et angle", texte: "view_init(30, −60) : vue à 30° au-dessus, tournée de −60°. Le même angle pour toutes les figures, pour comparer." },
-  ],
-},
-
-s5: {
-  fichier: "tp_surface_normal.py", de: 71, a: 97,
-  img: "../fig6_surface_bspline.png",
-  etapes: [
-    { l: [], titre: "La figure finale", texte: "Trois panneaux : la surface avec ses points de contrôle, la surface seule, et une coupe pour voir l'effet d'un point déplacé." },
-    { l: [72], titre: "La surface", texte: "Degré 3 dans les deux directions : une surface bicubique." },
-    { l: [74, 75, 76], titre: "Tirer un point", texte: "Sur une copie, on recule de 30 en y le point 28 de l'étage du milieu, et on recalcule la surface.", ex: "P2[2, 28] += [0, −30, 0]" },
-    { l: [78, 79, 80], titre: "Deux vues 3D", texte: "Le même appel à dessiner, une fois avec le réseau rouge, une fois sans." },
-    { l: [82, 83, 84, 85, 86, 87, 88, 89], titre: "Une coupe à mi-hauteur", texte: "m = 30 est la ligne du milieu, vers z = 20. On trace la coupe avant (bleu) et après (vert), les points de contrôle, et le trait rouge du déplacement. Seule une petite zone bouge." },
-    { l: [90, 91, 92], titre: "Enregistrer", texte: "La figure va dans fig6_surface_bspline.png." },
-    { l: [94, 95, 96, 97], titre: "Vérification", texte: "La surface fait 60 × 301 points. Grâce aux nœuds clamped en v, le bas est exactement au premier étage et le haut au dernier.", sortie: "surface : 60 x 301 points calculés\nbas de la surface  z = 0.0 (= 1er étage)\nhaut de la surface z = 40.00000000000001 (= dernier étage)" },
-  ],
-},
-
-sm1: {
-  fichier: "tp_surface_milieux.py", de: 1, a: 20,
-  img: "../fig5_surface_coins_coupes.png",
-  etapes: [
-    { l: [], titre: "Ma version de la surface", texte: "La même grille d'étages, et le même algorithme que pour la courbe, appliqué dans les deux directions." },
-    { l: [3, 4, 5], titre: "La grille", texte: "Le contour empilé à plusieurs hauteurs, chaque étage un peu plus grand ou plus petit." },
-    { l: [7, 8, 9, 10], titre: "Deux directions", texte: "Sur chaque étage, le contour est fermé : on coupe les coins comme avant. Sur chaque colonne, de bas en haut, c'est ouvert : on garde le premier et le dernier point." },
-    { l: [11, 12, 13, 14, 15], titre: "Les imports", texte: "NumPy sert seulement au dessin : plot_surface veut des tableaux. Le calcul reste en listes Python." },
-    { l: [17, 18, 19, 20], titre: "Le nombre de passages", texte: "Comme pour la courbe : un argument optionnel, 3 par défaut." },
-  ],
-},
-
-sm2: {
-  fichier: "tp_surface_milieux.py", de: 22, a: 49,
-  etapes: [
-    { l: [], titre: "Construire la grille", texte: "Lire le contour, trouver son centre, puis créer 5 étages autour de ce centre." },
-    { l: [23, 24, 25, 26, 27, 28, 29, 30, 31], titre: "Lecture", texte: "La même lecture à la main que pour la courbe : on saute l'en-tête et on découpe chaque ligne aux virgules." },
-    { l: [34, 35], titre: "Le centre", texte: "La moyenne des x et la moyenne des y. C'est autour de ce point qu'on agrandit ou réduit le contour.", ex: "cx ≈ 58,6 · cy ≈ 54,0" },
-    { l: [38, 39], titre: "Hauteurs et tailles", texte: "Les mêmes valeurs que dans la version classique : petit en bas et en haut pour arrondir les bords." },
-    { l: [42, 43, 44, 45, 46, 47, 48, 49], titre: "La double boucle", texte: "Pour chaque étage k et chaque point i : on rapproche ou éloigne le point du centre selon la taille, et on ajoute la hauteur. grille[k][i] = [x, y, z].", ex: "x = cx + taille × (X[i] − cx)" },
-  ],
-  dessin(g, k) {
-    if (!CONTOUR.length) return;
-    const T = [.5, 1, 1, 1, .5];
-    if (k >= 4) T.forEach((s, j) => { const P = cadre(CONTOUR.map(([x, y]) => [58.6 + s * (x - 58.6), 54 + s * (y - 54)]), 140 + j * 18, 20 - j * 3, 280, 280); g.courbe([...P, P[0]], [C.accent, C.sarcelle, C.ciel, C.magenta, C.encre][j], { w: 1.8, neuf: true }); });
-    else { dessinerContour(g, { lien: true }); if (k >= 2) { const [c] = cadre([[58.6, 54]], 150, 20, 340, 320); g.point(...c, { r: 9, c: C.magenta, neuf: true }); g.texte(c[0] + 14, c[1] + 5, "centre", { c: C.magenta, gras: true }); } }
-    if (k === 3) { const P = cadre(CONTOUR.map(([x, y]) => [58.6 + .5 * (x - 58.6), 54 + .5 * (y - 54)]), 150, 20, 340, 320); g.courbe([...P, P[0]], C.accent, { w: 2.5, neuf: true }); g.texte(320, 370, "taille 0,5 : contour réduit de moitié", { ancre: "middle", c: C.accent, gras: true }); }
-  },
-},
-
-sm3: {
-  fichier: "tp_surface_milieux.py", de: 52, a: 74,
-  etapes: [
-    { l: [], titre: "Chaikin pour une liste de points 3D", texte: "La même coupe de coins que pour la courbe, mais en fonction, en 3D, et pour un contour fermé ou ouvert." },
-    { l: [53, 54, 55], titre: "Fermé ou ouvert", texte: "Fermé : le dernier point est relié au premier (un étage). Ouvert : une colonne va du bas au haut, on ne relie pas le haut au bas." },
-    { l: [56, 57, 58, 59], titre: "Garder le premier point", texte: "Si c'est ouvert, on garde le premier point tel quel : la surface touche toujours l'étage du bas." },
-    { l: [60, 61, 62, 63], titre: "Combien de segments", texte: "Fermé : n segments (le dernier revient au début). Ouvert : n − 1 segments.", ex: "colonne de 5 points → 4 segments" },
-    { l: [64, 65, 66, 67], titre: "Le suivant", texte: "(i + 1) % n : le modulo ramène à 0 après le dernier point. Ça remplace le if de la version courbe." },
-    { l: [68, 69, 70, 71], titre: "Les deux points, en 3D", texte: "Les mêmes formules, appliquées à x, y et z avec une compréhension de liste sur c = 0, 1, 2." },
-    { l: [72, 73, 74], titre: "Garder le dernier point", texte: "Si c'est ouvert, on garde aussi le dernier : la surface touche l'étage du haut.", ex: "colonne : 5 → 1 + 2 × 4 + 1 = 10 points" },
-  ],
-  dessin(g, k) {
-    const C5 = [[110, 320], [170, 110], [320, 60], [470, 110], [530, 320]];
-    g.courbe(C5, C.gris, { w: 2.5 }); C5.forEach(p => g.point(...p, { r: 6 }));
-    if (k >= 2) { g.point(...C5[0], { r: 10, c: C.accent, neuf: k === 2 }); }
-    if (k >= 6) { g.point(...C5[4], { r: 10, c: C.accent, neuf: k === 6 }); }
-    if (k >= 5) { const c = chaikin(C5, false); g.courbe(c, C.accent, { w: 3.5, neuf: k === 5 }); c.forEach(p => g.point(...p, { r: 4.5, c: C.accent })); }
-    if (k === 1) { g.ligne(...C5[4], ...C5[0], C.magenta, { w: 2.5, dash: "7 6", neuf: true }); g.texte(320, 360, "ouvert : pas de lien entre le dernier et le premier", { ancre: "middle", c: C.magenta, gras: true }); }
-    if (k >= 6) g.texte(320, 360, "les extrémités restent en place", { ancre: "middle", c: C.accent, gras: true });
-  },
-},
-
-sm4: {
-  fichier: "tp_surface_milieux.py", de: 77, a: 107, petit: true,
-  img: "../fig5_surface_coins_coupes.png",
-  etapes: [
-    { l: [], titre: "Dessiner et répéter", texte: "Une fonction de dessin, la grille de départ, puis nb passages : étages d'abord, colonnes ensuite." },
-    { l: [77, 78, 79, 80, 81, 82, 83, 84], titre: "La fonction dessiner", texte: "Pour chaque étage, on fait la liste des x, des y et des z, en recopiant le premier point à la fin. np.array transforme ces listes en grilles pour plot_surface." },
-    { l: [87, 88, 89], titre: "La grille de départ", texte: "Une case de plus que de passages. La première montre la grille 5 × 80 sans lissage." },
-    { l: [91, 92, 93], titre: "1) Les étages", texte: "On applique couper_coins à chaque étage, en mode fermé.", ex: "80 → 160 points par étage" },
-    { l: [95, 96, 97, 98], titre: "2) Les colonnes", texte: "Pour chaque numéro de point i, on prend le point i de tous les étages : c'est une colonne verticale. On lui applique couper_coins en mode ouvert.", ex: "5 → 10 points par colonne" },
-    { l: [100], titre: "Remettre en étages", texte: "On a maintenant une liste de colonnes. On la transpose pour revenir à une liste d'étages : l'étage k contient le point k de chaque colonne.", ex: "colonnes[i][k]  →  grille[k][i]" },
-    { l: [102, 103], titre: "Une case par passage", texte: "On dessine la grille obtenue avec sa taille dans le titre." },
-    { l: [105, 106, 107], titre: "Résultat", texte: "Après 3 passages, la grille a 40 étages de 640 points : la surface est lisse.", sortie: "fini, grille de 40 x 640 points" },
-  ],
-},
 };
 
 const ANIMS = {
